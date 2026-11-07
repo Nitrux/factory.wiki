@@ -1,8 +1,8 @@
 # Overview
 
-Factory is a Python command-line tool for assembling Debian-based root filesystems and building Nitrux ISO images. Its build definitions describe APT repositories, package selections, exclusions, archive settings, and ISO stages. The tool uses Python-APT to work with APT metadata and package transactions inside the target root filesystem.
+Factory is a Python command-line tool for assembling Debian-based root filesystems and building ISO images. Users provide build definitions for APT repositories, package selections, exclusions, archive settings, and ISO stages. The tool uses Python-APT to work with APT metadata and package transactions inside the target root filesystem.
 
-The project also contains the package snapshot workflow previously maintained by RepoSnap and the ISO stage tooling previously maintained by iso-tool. The rootfs, snapshot, and ISO targets now share one installable project and CLI.
+The rootfs, package snapshot, and ISO targets share one installable project and CLI. Build definitions, package selections, release workflows, and ISO assets remain with the project that supplies them.
 
 ## 1. Key features
 
@@ -11,8 +11,8 @@ The project also contains the package snapshot workflow previously maintained by
 - Exclude packages from the baseline or dependency closure; fail when APT cannot honor an exclusion.
 - Download selected Debian binary packages and verify them against SHA-256 metadata in the package index.
 - Create rootfs archives with selectable compression and compression levels.
-- Build Mesa or NVOpen ISO images by running an ordered selection of packaged stages.
-- Run the rootfs package snapshot and release workflow through GitHub Actions.
+- Build ISO images from an externally supplied asset directory and ordered stage list.
+- Download selected Debian packages for use by external repository and release workflows.
 
 ## 2. What is Factory?
 
@@ -26,12 +26,12 @@ The snapshot target reads a repository's compressed package index, locates the s
 
 ### 2.3 ISO builder
 
-The ISO target reads a local rootfs archive or downloads one with a required SHA-256 checksum. It extracts the archive, runs the requested packaged stage scripts in order, creates the SquashFS filesystem, and produces the bootable ISO and checksum files. The shipped stages are Nitrux build stages, with Mesa and NVOpen behavior selected by the ISO flavor.
+The ISO target reads a local rootfs archive or downloads one with a required SHA-256 checksum. It extracts the archive, runs the requested stage scripts from the supplied asset directory, creates the SquashFS filesystem, and produces the bootable ISO and checksum files. Factory does not provide the stage scripts, boot files, or image-authoring tools.
 
 ## 3. What isn't Factory?
 
 - **A source-package build farm.** Factory consumes binary packages from APT repositories; it does not compile Debian source packages.
-- **A repository host.** The snapshot command downloads package files. Packagecloud and GitHub Releases in the included Actions workflow are separate publishing services.
+- **A repository host.** The snapshot command downloads package files. Publishing to APT repositories or release services is outside Factory.
 - **A hosted collaboration service.** The CLI runs on a local host or a runner. It does not provide project hosting, build workers, access control, or review queues.
-- **A general-purpose ISO authoring framework.** The ISO stage names select scripts shipped in the Factory package. YAML can choose their order, but it doesn't support arbitrary shell scripts.
+- **A hosted build service.** Factory runs on a local machine or a CI runner configured by its user; it does not provide build workers, project hosting, or artifact publication.
 - **A replacement for the APT repository itself.** APT uses the repository metadata and signing keys declared in the rootfs YAML to find and authenticate packages.

@@ -1,6 +1,6 @@
 # ISO builds
 
-The ISO target turns a rootfs archive into a bootable Nitrux ISO. It verifies a remote rootfs checksum before extraction, runs the selected packaged stages in their YAML order, creates a SquashFS filesystem, and invokes the packaged ISO tooling. The supported flavors are Mesa and NVOpen.
+The ISO target turns a rootfs archive into a bootable ISO using an asset directory supplied by the build configuration. It verifies a remote rootfs checksum before extraction, runs the selected stage files in YAML order, creates a SquashFS filesystem, and invokes the supplied ISO tooling. The current flavor values are Mesa and NVOpen.
 
 ## 1. Rootfs input
 
@@ -12,7 +12,7 @@ Paths in the ISO definition, including a local rootfs archive, the output direct
 
 `iso.flavor` selects `mesa` or `nvopen`. The flavor is passed into the chroot stage environment. NVOpen stages enable the NVIDIA repository and driver-specific packages, services, modules, and initramfs checks. Mesa keeps those NVOpen-only changes disabled.
 
-`iso.stages` is an ordered list of stage names shipped in the Factory package. The default sequence covers repository setup, system package changes, bootloader and kernel installation, Nitrux configuration, and final checks. The host dependency installer runs separately when `iso.prepare_host` is enabled; it is not a selectable chroot stage. YAML can select or reorder packaged stages, but it cannot define new shell stages.
+`iso.data_dir` points to the external asset tree used for the build. `iso.stages` is a required ordered list of stage filenames found in that tree. Factory does not provide default stages or interpret their distribution-specific behavior. When `iso.prepare_host` is enabled, the asset tree must also provide the host dependency stage; it runs separately and is not selectable as a chroot stage.
 
 ## 3. SquashFS settings
 
@@ -20,7 +20,6 @@ The `iso.squashfs` mapping controls the compressor, compression level, block siz
 
 ## 4. Host and output requirements
 
-ISO builds require effective UID 0 and the host tools used by the chroot runner, SquashFS builder, signed-boot checks, and ISO authoring scripts. By default, `prepare_host` runs the packaged dependency stage. Set it to `false` when those tools have already been installed.
+ISO builds require effective UID 0 and the host tools used by the chroot runner, SquashFS builder, signed-boot checks, and ISO authoring scripts. By default, `prepare_host` runs the host dependency stage supplied in the asset tree. Set it to `false` when those tools have already been installed.
 
-> [!NOTE]
-> GitHub Release assets have a 2 GiB per-file limit. The rootfs release workflow checks the rootfs archive against that limit. Upload ISO images larger than the limit to a host that accepts larger files.
+File hosting limits depend on the service used by the project that publishes the rootfs or ISO. Factory writes build outputs to the configured output directory and does not publish them.

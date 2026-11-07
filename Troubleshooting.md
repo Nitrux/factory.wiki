@@ -32,8 +32,8 @@ When its own interpreter cannot import `apt`, Factory tries `/usr/bin/python3`. 
 
 ### 4.2 A compressor or ISO tool is missing
 
-Install the compressor selected in the rootfs YAML. For ISO builds, leave `prepare_host` enabled to run the packaged dependency stage, or install the stage and image-creation tools before disabling it. LZ4 compression levels require support in the installed `mksquashfs` binary.
+Install the compressor selected in the rootfs YAML. For ISO builds, confirm the external asset directory contains the host dependency stage when `prepare_host` is enabled, or install the required tools before disabling it. LZ4 compression levels require support in the installed `mksquashfs` binary.
 
 ## 5. ISO input and stage selection
 
-A remote rootfs needs a valid 64-character SHA-256 value or a reachable checksum sidecar. A stage name must exactly match a packaged ISO stage, cannot be repeated, and cannot refer to the host dependency stage. See [ISO builds](ISO-Builds) for stage and flavor behavior.
+A remote rootfs needs a valid 64-character SHA-256 value or a reachable checksum sidecar. Check that `iso.data_dir` resolves to an asset tree with the required files, and that every `iso.stages` entry matches a stage file there. Stage names cannot be repeated or refer to the separate host dependency stage. See [ISO builds](ISO-Builds) for details.

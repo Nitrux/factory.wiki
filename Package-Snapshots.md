@@ -10,13 +10,13 @@ The `snapshot` target fetches selected binary packages from an APT repository. I
 4. Downloads available `.deb` files to temporary files and verifies their contents.
 5. Replaces destination files only after verification succeeds, then reports unavailable package names.
 
-The command does not publish to a repository. The included GitHub Actions workflow uses the downloaded packages as input to a separate Packagecloud publishing step.
+The command only downloads packages. Repository publication and any workflow that uses the downloaded packages are managed by the project supplying the snapshot configuration.
 
 ## 2. Snapshot configuration
 
 The required snapshot keys and their types are documented in [YAML configuration syntax → Package snapshot document](YAML-Configuration-Syntax#2-package-snapshot-document). `packages` accepts either a list or a string with names separated by whitespace or commas. Architecture qualifiers are ignored when matching index package names. `output_dir` is resolved from the command's working directory.
 
-The architecture-specific package selections used by the release workflow are stored under `configs/snapshot/`. They are build inputs for the Nitrux rootfs release workflow, not required defaults for the snapshot command.
+Package selection files are user-supplied inputs. Factory does not provide distribution-specific selections or defaults.
 
 ## 3. Repository and integrity behavior
 

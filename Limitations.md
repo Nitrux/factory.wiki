@@ -1,12 +1,12 @@
 # Limitations
 
-Factory coordinates APT package installation, rootfs archiving, package downloads, and the Nitrux ISO stages. It depends on the configured repositories and the capabilities of its build environment.
+Factory coordinates APT package installation, rootfs archiving, package downloads, and ISO creation from user-supplied assets. It depends on the configured repositories and the capabilities of its build environment.
 
 ## 1. Build environment
 
 - Rootfs and ISO builds require effective UID 0. UID 0 inside a rootless container may pass the tool's UID check, but the container can still restrict `chroot`, device creation, or mounts.
 - The APT worker needs Python-APT available to its selected interpreter or to `/usr/bin/python3`.
-- The host needs GNU tar and the compressor selected for the rootfs archive. ISO builds also depend on the tools used by the packaged ISO stages and image creation scripts.
+- The host needs GNU tar and the compressor selected for the rootfs archive. ISO builds also depend on the tools used by the supplied ISO stages and image creation scripts.
 - Repository and signing-key URLs must be reachable from the build environment.
 - The rootfs build does not mount whole `/proc` or `/sys` filesystems during package installation. It attempts device setup for `/dev`, with file placeholders as a final fallback. Maintainer scripts that require mounted kernel filesystems or working device nodes can fail in restricted containers.
 
@@ -20,8 +20,8 @@ Factory coordinates APT package installation, rootfs archiving, package download
 
 ## 3. ISO scope
 
-The ISO target runs stage scripts shipped in the Factory package. YAML selects and orders those stages; it cannot supply custom scripts. The current stage set and flavor behavior target Nitrux.
+The ISO target requires an external asset directory and explicit stage list. Factory does not ship distribution build definitions, stages, boot files, or ISO tooling. The current flavor handling supports Mesa and NVOpen.
 
-## 4. Release size
+## 4. Publishing outputs
 
-The included rootfs workflow publishes the rootfs archive and SHA-256 checksum to a GitHub Release. Each GitHub Release asset must stay below 2 GiB. This limit does not prevent local ISO creation, but it affects where a large ISO can be uploaded.
+Factory does not publish rootfs archives or ISO images. The project that supplies the build configuration chooses its release and file hosting services, including any applicable per-file size limits.

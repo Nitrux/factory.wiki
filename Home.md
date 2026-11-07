@@ -1,6 +1,6 @@
 # Welcome to Factory wiki!
 
-_Factory assembles Debian-based root filesystems and Nitrux ISO images from APT repositories and YAML build definitions._
+_Factory builds Debian-based root filesystems and ISO images from user-supplied APT repositories, YAML definitions, and ISO assets._
 
 Use the sidebar to learn how the rootfs, package snapshot, and ISO targets work; review every supported YAML key; and find answers to questions about tool comparison, reuse, and the build environment.
 

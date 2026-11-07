@@ -1,6 +1,6 @@
 # YAML configuration syntax
 
-Factory reads three YAML document types. The rootfs document describes APT repositories, package roots, exclusions, and the rootfs archive. The package snapshot document selects `.deb` files from one APT repository. The ISO document describes the rootfs archive, stage order, output paths, and SquashFS settings.
+Factory reads three YAML document types. The rootfs document describes APT repositories, package roots, exclusions, and the rootfs archive. The package snapshot document selects `.deb` files from one APT repository. The ISO document describes the rootfs archive, external asset directory, stage order, output paths, and SquashFS settings.
 
 ## 1. Rootfs document
 
@@ -68,16 +68,17 @@ An ISO document has one top-level `iso` mapping. It must identify exactly one lo
 | Key | Type | Required | Meaning |
 |---|---|---:|---|
 | `rootfs` | path string or mapping | Yes | Local archive path, or a mapping containing one of `path` or `url`. A mapping may also contain `sha256` or `sha256_url`. |
+| `data_dir` | path string | Yes | External ISO asset directory. Relative paths are resolved from the ISO YAML file's directory. The directory must contain `bootstrap`, `configs/scripts/stages`, `configs/scripts/others`, `configs/files/grub_files`, and `tooling/runch` and `tooling/mkiso`. |
 | `output_dir` | path string | No | Output directory. Defaults to `build-artifacts`; relative paths are resolved from the ISO YAML file's directory. |
 | `image` | filename | No | ISO output filename. It must be a filename ending in `.iso`; defaults from the selected flavor. |
 | `volume_label` | string | No | ISO volume label, from 1 to 32 characters. |
 | `flavor` | string | No | `mesa` or `nvopen`. Defaults to `mesa`; NVOpen-only repository and driver changes are enabled for `nvopen`. |
-| `prepare_host` | boolean | No | Runs the packaged host dependency stage before the build. Defaults to `true`. |
+| `prepare_host` | boolean | No | Runs the externally supplied `00-install-host-packages` stage before the build. Defaults to `true`; that file must exist under the asset directory's stage directory. |
 | `work_dir` | path string | No | Parent directory for temporary build files. Relative paths are resolved from the ISO YAML file's directory. |
-| `stages` | list of strings | No | Ordered names of packaged ISO stages. Defaults to the standard stage sequence. Stage names must exist in the Factory package, cannot repeat, and cannot name the separately run host-dependency stage. |
+| `stages` | list of strings | Yes | Ordered filenames of ISO stages under the external asset directory's `configs/scripts/stages` directory. There is no default sequence. Names cannot repeat or refer to the separately run host-dependency stage. |
 | `squashfs` | mapping | No | SquashFS compressor and filesystem creation settings. |
 
-For a local `rootfs.path`, `sha256` is optional. For a remote `rootfs.url`, either `sha256` or an HTTP(S) `sha256_url` is required. The checksum is verified before extraction. Paths inside the `rootfs` mapping are resolved from the ISO YAML file's directory.
+For a local `rootfs.path`, `sha256` is optional. For a remote `rootfs.url`, either `sha256` or an HTTP(S) `sha256_url` is required. The checksum is verified before extraction. Paths inside the `rootfs` mapping are resolved from the ISO YAML file's directory. The asset directory is supplied by the user and is not included in Factory. It provides the bootstrap runner, stage scripts, supporting configuration files, and ISO tooling used by the selected build.
 
 ### 3.2 `squashfs` keys
 

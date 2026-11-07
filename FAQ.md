@@ -8,7 +8,7 @@ It builds three related artifacts or inputs:
 
 - A package snapshot downloads selected binary `.deb` files from an APT repository and verifies each file's SHA-256 value.
 - A rootfs build creates a Debian-based filesystem from the fixed minbase baseline, the package roots in YAML, and their required dependencies.
-- An ISO build takes a rootfs archive, applies an ordered set of packaged Nitrux stages, and creates a bootable image.
+- An ISO build takes a rootfs archive, applies an ordered set of stage files from an external asset directory, and creates a bootable image.
 
 The snapshot is an input to repository publication; the rootfs archive is an input to the ISO build.
 
@@ -30,12 +30,12 @@ It is a separate rootfs bootstrap implementation. It uses Python-APT to read rep
 
 The [Open Build Service (OBS)](https://openbuildservice.org/) is a build and distribution service for building binary packages and images from source across supported distributions and architectures. Its workflow includes source package recipes, build workers, repository publication, and project collaboration. See the [OBS User Guide](https://openbuildservice.org/help/manuals/obs-user-guide/) for its supported formats and workflows.
 
-Factory is a local or CI-run rootfs and ISO assembly tool. It consumes binary packages already available through APT; it doesn't compile packages from source, host a general package repository, or provide OBS's project and worker services. The included GitHub Actions workflow is project automation around Factory, not a Factory build farm.
+Factory is a local or CI-run rootfs and ISO assembly tool. It consumes binary packages already available through APT; it does not compile those packages from source, host a general package repository, or provide OBS's project and worker services. Users provide their own build definitions and CI automation.
 
 | Question | Factory | OBS | Launchpad PPA |
 |---|---|---|---|
 | Main input | APT repositories and YAML package/stage selections | Source packages and build recipes | Ubuntu source package uploads |
-| Main work | Assemble rootfs archives and Nitrux ISOs | Build and publish packages and supported image formats | Build Ubuntu binary packages and publish them in an APT archive |
+| Main work | Assemble rootfs archives and ISO images | Build and publish packages and supported image formats | Build Ubuntu binary packages and publish them in an APT archive |
 | Build infrastructure | Local host or a CI runner configured by the project | Hosted or self-managed build service with workers | Launchpad's hosted build farm |
 | Repository hosting | Uses external APT repositories | Can publish build results through OBS projects | Hosts the resulting PPA packages |
 
@@ -49,7 +49,7 @@ You can use a compatible APT repository as a rootfs source, regardless of which 
 
 The rootfs target is based on Debian APT. It can assemble a root filesystem from compatible APT repositories when the fixed minbase packages and requested packages exist for the selected architecture. You provide the repositories, keys, package names, exclusions, and output settings.
 
-The ISO target is more specific: its shipped stages, boot files, and current flavors are for Nitrux. YAML can choose and order packaged stages but cannot add arbitrary shell stages. You can reuse the rootfs target for another Debian-based system; producing another distribution's ISO requires extending or adapting the packaged ISO stages.
+The ISO target requires a compatible external asset directory containing the selected stages, boot files, and image-authoring tools. Its current flavor handling supports Mesa and NVOpen. Reusing it for another distribution requires supplying suitable assets and build definitions.
 
 ## 8. Does Factory compile packages from source?
 
@@ -57,7 +57,7 @@ No. APT selects and installs binary packages from the configured repositories. U
 
 ## 9. Does the snapshot command publish packages?
 
-No. `factory snapshot` downloads and verifies selected `.deb` files. The included GitHub Actions workflow separately yanks matching old packages and uploads the new snapshot to Nitrux Packagecloud before it builds the rootfs. The publishing credentials belong to that workflow, not to the snapshot command.
+No. `factory snapshot` downloads and verifies selected `.deb` files. Publishing packages to an APT repository is handled by the project that owns the repository and its automation.
 
 ## 10. Can I run a build in a rootless container?
 
@@ -69,8 +69,8 @@ The ISO target consumes a rootfs archive, not a package repository. Build the ro
 
 ## 12. Can I add my own ISO shell stages in YAML?
 
-No. The `stages` list selects scripts shipped in the Factory package. YAML controls their order and which packaged stages run; it is not an inline shell-script interface. A custom distribution workflow requires changes to the packaged stages or a maintained fork.
+No. The `stages` list names files in the external ISO asset directory; it does not embed shell script contents in YAML. The asset directory and build definition are supplied by the project using Factory.
 
 ## 13. Where should I publish the rootfs and ISO files?
 
-The included Actions workflow publishes the rootfs archive and its SHA-256 sidecar to a GitHub Release after checking that the archive is below GitHub's 2 GiB per-asset limit. The ISO target produces ISO files locally. A larger ISO needs a host that accepts files of that size; repository and release hosting are separate from the build itself.
+Factory creates build artifacts locally and does not publish them. The project using Factory chooses how and where to distribute rootfs archives, package snapshots, and ISO images.
