@@ -32,9 +32,10 @@ ISO document
 └── iso
     ├── rootfs
     ├── data_dir
+    ├── grub_theme
     ├── stages
     ├── prepare_host
-    ├── output_dir, image, volume_label, flavor, work_dir
+    ├── output_dir, image, volume_label, work_dir
     └── squashfs
         ├── compression
         ├── level
@@ -151,10 +152,10 @@ An ISO document contains one top-level `iso` mapping. It must identify a rootfs 
 |---|---|---:|---|
 | `rootfs` | path or mapping | Yes | Local archive path, or a mapping with one of `path` or `url`. A mapping may also contain `sha256` or `sha256_url`. |
 | `data_dir` | path | Yes | ISO asset directory. Relative paths use the ISO YAML file's directory. It must contain the bootstrap runner, stage and support scripts, GRUB files, and `runch` and `mkiso` tools. |
+| `grub_theme` | path | Yes | GRUB theme directory. Relative paths use `data_dir`. |
 | `output_dir` | path | No | Output directory. Defaults to `build-artifacts`; relative paths use the ISO YAML file's directory. |
-| `image` | filename | No | ISO output filename ending in `.iso`. Defaults to a flavor-based filename. |
+| `image` | filename | No | ISO output filename ending in `.iso`. Defaults to `system.iso`. |
 | `volume_label` | string | No | ISO volume label, from 1 to 32 characters. |
-| `flavor` | string | No | `mesa` or `nvopen`. Defaults to `mesa`; Factory passes the value to the external stages. |
 | `prepare_host` | boolean | No | Runs the external `00-install-host-packages` stage before the build. Defaults to `true`; the stage file must exist in the asset directory. |
 | `work_dir` | path | No | Parent directory for temporary build files. Relative paths use the ISO YAML file's directory. |
 | `stages` | list of strings | Yes | Ordered stage filenames under the asset directory's `configs/scripts/stages`. Stage names must exist, cannot repeat, and cannot name the separately run host-dependency stage. |
@@ -182,9 +183,9 @@ iso:
   rootfs:
     path: ../artifacts/rootfs.tar.xz
   data_dir: assets/iso
+  grub_theme: configs/files/grub_files/theme/custom
   image: product-amd64.iso
   volume_label: PRODUCT
-  flavor: mesa
   prepare_host: false
   stages:
     - 01-prepare-system

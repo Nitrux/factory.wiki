@@ -14,4 +14,4 @@ Rootfs builds can use only binary packages available from the configured APT sou
 
 ## 3. ISO builds
 
-ISO builds depend on the stages and tools supplied through `iso.data_dir`. Factory validates the asset layout and stage names, but cannot determine whether user-supplied stages produce a complete or bootable image. The supported `flavor` values are `mesa` and `nvopen`.
+ISO builds depend on the stages and tools supplied through `iso.data_dir`. Factory validates the asset layout and stage names, but cannot determine whether user-supplied stages produce a complete or bootable image.
