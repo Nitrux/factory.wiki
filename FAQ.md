@@ -24,13 +24,13 @@ No. The rootfs YAML supplies every repository URL, suite, component, architectur
 
 ## 4. Is Factory a replacement for debootstrap or mmdebstrap?
 
-It is a separate rootfs bootstrap implementation. It uses Python-APT to read repository metadata, resolve package dependencies, and carry out APT package transactions in the target root. It seeds the package runtime from the configured repositories, configures the fixed minbase, then installs the YAML package roots. It does not wrap either debootstrap or mmdebstrap.
+It is a separate rootfs bootstrap implementation. It uses Python-APT to read repository metadata, resolve package dependencies, and carry out APT package transactions in the target root. It also seeds the package runtime from the configured repositories, configures the fixed minbase, and then installs the YAML package roots. Likewise, it does not wrap either debootstrap or mmdebstrap.
 
 ## 5. How is Factory different from the Open Build Service?
 
 The [Open Build Service (OBS)](https://openbuildservice.org/) is a build and distribution service for building binary packages and images from source across supported distributions and architectures. Its workflow includes source package recipes, build workers, repository publication, and project collaboration. See the [OBS User Guide](https://openbuildservice.org/help/manuals/obs-user-guide/) for its supported formats and workflows.
 
-Factory is a local or CI-run rootfs and ISO assembly tool. It consumes binary packages already available through APT; it does not compile those packages from source, host a general package repository, or provide OBS's project and worker services. The included GitHub Actions workflow is project automation around Factory, not an Factory build farm.
+Factory is a local or CI-run rootfs and ISO assembly tool. It consumes binary packages already available through APT; it doesn't compile packages from source, host a general package repository, or provide OBS's project and worker services. The included GitHub Actions workflow is project automation around Factory, not a Factory build farm.
 
 | Question | Factory | OBS | Launchpad PPA |
 |---|---|---|---|
@@ -43,13 +43,13 @@ Factory is a local or CI-run rootfs and ISO assembly tool. It consumes binary pa
 
 A [Launchpad PPA](https://help.launchpad.net/Packaging/PPA) accepts source packages, builds binaries on Launchpad's build farm, and hosts them in an APT repository. Factory consumes binary packages from APT repositories and assembles rootfs and ISO outputs. It does not accept Debian source uploads or operate a PPA build farm.
 
-A compatible APT repository can be used as a rootfs source regardless of which service hosts it. Launchpad PPAs target Ubuntu packaging and suites; their package availability and dependencies must match the rootfs architecture and repository suite you configure.
+You can use a compatible APT repository as a rootfs source, regardless of which service hosts it. Launchpad PPAs target Ubuntu packaging and suites; their package availability and dependencies must match the rootfs architecture and repository suite you configure.
 
 ## 7. Can I use Factory for a distribution other than Nitrux?
 
-The rootfs target is based on Debian APT and can assemble a root filesystem from compatible APT repositories when the fixed minbase packages and requested packages exist for the selected architecture. You provide the repositories, keys, package names, exclusions, and output settings.
+The rootfs target is based on Debian APT. It can assemble a root filesystem from compatible APT repositories when the fixed minbase packages and requested packages exist for the selected architecture. You provide the repositories, keys, package names, exclusions, and output settings.
 
-The ISO target is more specific: its shipped stages, boot files, and current flavors are for Nitrux. YAML can choose and order packaged stages but cannot add arbitrary shell stages. Reusing the rootfs target for another Debian-based system is possible; producing another distribution's ISO requires extending or adapting the packaged ISO stages.
+The ISO target is more specific: its shipped stages, boot files, and current flavors are for Nitrux. YAML can choose and order packaged stages but cannot add arbitrary shell stages. You can reuse the rootfs target for another Debian-based system; producing another distribution's ISO requires extending or adapting the packaged ISO stages.
 
 ## 8. Does Factory compile packages from source?
 
@@ -65,12 +65,12 @@ The CLI requires effective UID 0 for rootfs and ISO builds. UID 0 inside a rootl
 
 ## 11. Can I build an ISO directly from an APT repository?
 
-The ISO target consumes a rootfs archive, not a package repository. Build the rootfs archive first, then reference that archive locally or by a checksum-verified download in the ISO definition.
+The ISO target consumes a rootfs archive, not a package repository. Build the rootfs archive first, then reference it locally or via a checksum-verified download in the ISO definition.
 
 ## 12. Can I add my own ISO shell stages in YAML?
 
-No. The `stages` list selects scripts shipped in the Factory package. YAML controls their order and which packaged stages run; it is not an inline shell-script interface. A custom distribution workflow needs a change to the packaged stages or a maintained fork.
+No. The `stages` list selects scripts shipped in the Factory package. YAML controls their order and which packaged stages run; it is not an inline shell-script interface. A custom distribution workflow requires changes to the packaged stages or a maintained fork.
 
 ## 13. Where should I publish the rootfs and ISO files?
 
-The included Actions workflow publishes the rootfs archive and its SHA-256 sidecar to a GitHub Release after checking that the archive is below GitHub's 2 GiB per-asset limit. ISO files are produced locally by the ISO target. A larger ISO needs a host that accepts files of that size; repository and release hosting are separate from the build itself.
+The included Actions workflow publishes the rootfs archive and its SHA-256 sidecar to a GitHub Release after checking that the archive is below GitHub's 2 GiB per-asset limit. The ISO target produces ISO files locally. A larger ISO needs a host that accepts files of that size; repository and release hosting are separate from the build itself.
