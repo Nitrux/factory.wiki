@@ -20,7 +20,7 @@ The selected compressor must be installed on the build host. The archive preserv
 
 ### 1.2 Repository entry keys
 
-Each item in `distrorepo` describes one APT source and its signing-key source. The URL is always supplied by the YAML; Factory does not choose a mirror from a distribution name.
+Each item in `distrorepo` describes one APT source and its signing-key source. The YAML always supplies the URL; Factory does not choose a mirror from a distribution name.
 
 | Key | Type | Required | Meaning |
 |---|---|---:|---|
