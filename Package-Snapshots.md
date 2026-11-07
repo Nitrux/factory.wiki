@@ -20,4 +20,4 @@ The architecture-specific package selections used by the release workflow are st
 
 ## 3. Repository and integrity behavior
 
-The snapshot command uses the repository URL, suite, component, and architecture from YAML. It tries the gzip package index and falls back to xz when needed. Package files are verified against the index SHA-256 value. A package with missing or malformed checksum metadata is rejected; a failed download does not replace an existing destination file.
+The snapshot command uses the repository URL, suite, component, and architecture from YAML. It tries the gzip package index and falls back to xz when needed. It verifies package files against the index SHA-256 value. It rejects packages with missing or malformed checksum metadata; a failed download does not replace an existing destination file.
