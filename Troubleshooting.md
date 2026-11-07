@@ -36,4 +36,4 @@ Install the compressor selected in the rootfs YAML. For ISO builds, confirm the 
 
 ## 5. ISO input and stage selection
 
-A remote rootfs needs a valid 64-character SHA-256 value or a reachable checksum sidecar. Check that `iso.data_dir` resolves to an asset tree with the required files, and that every `iso.stages` entry matches a stage file there. Stage names cannot be repeated or refer to the separate host dependency stage. See [ISO builds](ISO-Builds) for details.
+A remote rootfs needs a valid 64-character SHA-256 value or a reachable checksum sidecar. Check that `iso.data_dir` resolves to an asset tree with the required files, and that every `iso.stages` entry matches a stage file there. Stage names cannot be repeated or refer to the separate host dependency stage. See [YAML configuration syntax → ISO document](YAML-Configuration-Syntax#4-iso-document) for details.
