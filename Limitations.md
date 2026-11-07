@@ -1,6 +1,6 @@
 # Limitations
 
-nx-bootstrap coordinates APT package installation, rootfs archiving, package downloads, and the Nitrux ISO stages. It depends on the configured repositories and the capabilities of its build environment.
+Factory coordinates APT package installation, rootfs archiving, package downloads, and the Nitrux ISO stages. It depends on the configured repositories and the capabilities of its build environment.
 
 ## 1. Build environment
 
@@ -16,11 +16,11 @@ nx-bootstrap coordinates APT package installation, rootfs archiving, package dow
 - Repositories in one rootfs build must use the same architecture.
 - The fixed minbase and YAML package roots are resolved from the configured APT repositories. A package or required dependency unavailable for the selected architecture prevents the build.
 - Exclusions apply to the baseline, requested package set, and dependency closure. A build fails if an excluded package is required.
-- nx-bootstrap installs binary packages; it does not build source packages.
+- Factory installs binary packages; it does not build source packages.
 
 ## 3. ISO scope
 
-The ISO target runs stage scripts shipped in the nx-bootstrap package. YAML selects and orders those stages; it cannot supply custom scripts. The current stage set and flavor behavior target Nitrux.
+The ISO target runs stage scripts shipped in the Factory package. YAML selects and orders those stages; it cannot supply custom scripts. The current stage set and flavor behavior target Nitrux.
 
 ## 4. Release size
 

@@ -16,19 +16,19 @@ The package may be absent from the configured suite or component, unavailable fo
 
 ## 2. Package exclusions
 
-If APT reports that an excluded package was selected or cannot satisfy dependencies, inspect the requested packages and their required dependency closure. Remove the conflicting exclusion or choose a package set that does not require it. nx-bootstrap does not silently override an exclusion.
+If APT reports that an excluded package was selected or cannot satisfy dependencies, inspect the requested packages and their required dependency closure. Remove the conflicting exclusion or choose a package set that does not require it. Factory does not silently override an exclusion.
 
 ## 3. Container permissions
 
 The rootfs builder creates static device nodes when possible, then tries individual device binds, and finally creates placeholder files when the container blocks both methods. It does not mount `/proc` or `/sys` for the APT transaction. A package maintainer script that requires those kernel filesystems or functional device nodes may fail. UID 0 inside a rootless container does not grant capabilities that the runtime has removed.
 
-If a previous build left mounts below the marked rootfs, nx-bootstrap attempts to unmount stale `/dev`, `/proc`, and `/sys` mounts before replacing it. If the container refuses cleanup, unmount the reported path in the same mount namespace before retrying.
+If a previous build left mounts below the marked rootfs, Factory attempts to unmount stale `/dev`, `/proc`, and `/sys` mounts before replacing it. If the container refuses cleanup, unmount the reported path in the same mount namespace before retrying.
 
 ## 4. Host Python and tools
 
 ### 4.1 The CLI cannot import Python-APT
 
-When its own interpreter cannot import `apt`, nx-bootstrap tries `/usr/bin/python3`. Install the system `python3-apt` package for that interpreter and confirm it imports the `apt` and `apt_pkg` modules.
+When its own interpreter cannot import `apt`, Factory tries `/usr/bin/python3`. Install the system `python3-apt` package for that interpreter and confirm it imports the `apt` and `apt_pkg` modules.
 
 ### 4.2 A compressor or ISO tool is missing
 

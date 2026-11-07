@@ -1,6 +1,6 @@
 # YAML configuration syntax
 
-nx-bootstrap reads three YAML document types. The rootfs document describes APT repositories, package roots, exclusions, and the rootfs archive. The package snapshot document selects `.deb` files from one APT repository. The ISO document describes the rootfs archive, stage order, output paths, and SquashFS settings.
+Factory reads three YAML document types. The rootfs document describes APT repositories, package roots, exclusions, and the rootfs archive. The package snapshot document selects `.deb` files from one APT repository. The ISO document describes the rootfs archive, stage order, output paths, and SquashFS settings.
 
 ## 1. Rootfs document
 
@@ -11,7 +11,7 @@ A rootfs document has three top-level sections: `buildinfo`, `base` (or its `pac
 | Key | Type | Required | Meaning |
 |---|---|---:|---|
 | `rootfs` | path string | No | Target chroot directory. Defaults to `build/rootfs`; relative paths are resolved from the command's working directory. |
-| `archive` | path string | No | Output archive path. If omitted, nx-bootstrap derives the filename and extension from the rootfs path and selected compression. Relative paths are resolved from the command's working directory. |
+| `archive` | path string | No | Output archive path. If omitted, Factory derives the filename and extension from the rootfs path and selected compression. Relative paths are resolved from the command's working directory. |
 | `compression` | string | No | Rootfs archive compressor: `gzip`, `xz`, `bzip2`, or `zstd`. Defaults to `xz`. |
 | `compression_level` | integer | No | Compressor level. Defaults are gzip 6, xz 6, bzip2 9, and zstd 3. Valid ranges are gzip 1–9, xz 0–9, bzip2 1–9, and zstd 1–19. |
 | `distrorepo` | list or mapping | Yes | A non-empty list of APT repository definitions. A mapping may contain the list under `base`. Every repository in one rootfs build must use the same architecture. |
@@ -20,7 +20,7 @@ The selected compressor must be installed on the build host. The archive preserv
 
 ### 1.2 Repository entry keys
 
-Each item in `distrorepo` describes one APT source and its signing-key source. The URL is always supplied by the YAML; nx-bootstrap does not choose a mirror from a distribution name.
+Each item in `distrorepo` describes one APT source and its signing-key source. The URL is always supplied by the YAML; Factory does not choose a mirror from a distribution name.
 
 | Key | Type | Required | Meaning |
 |---|---|---:|---|
@@ -38,7 +38,7 @@ The asterisk marks required values with aliases: provide one of `url` or `uri`, 
 
 ### 1.3 Package selection and exclusions
 
-`base` is the YAML package list. `packages` is accepted when `base` is absent. The list must not be empty. nx-bootstrap first installs its fixed minbase baseline, then installs these YAML package roots in a second APT transaction. APT adds the required dependency closure but does not add recommendations or suggestions.
+`base` is the YAML package list. `packages` is accepted when `base` is absent. The list must not be empty. Factory first installs its fixed minbase baseline, then installs these YAML package roots in a second APT transaction. APT adds the required dependency closure but does not add recommendations or suggestions.
 
 The baseline consists of APT, Debian base files and account data, a shell and core utilities, dpkg, package-management support, and the utilities needed to run package scripts. `ca-certificates` is added when any configured repository uses HTTPS. Repository priority and `Essential` metadata do not expand the fixed baseline.
 
@@ -74,7 +74,7 @@ An ISO document has one top-level `iso` mapping. It must identify exactly one lo
 | `flavor` | string | No | `mesa` or `nvopen`. Defaults to `mesa`; NVOpen-only repository and driver changes are enabled for `nvopen`. |
 | `prepare_host` | boolean | No | Runs the packaged host dependency stage before the build. Defaults to `true`. |
 | `work_dir` | path string | No | Parent directory for temporary build files. Relative paths are resolved from the ISO YAML file's directory. |
-| `stages` | list of strings | No | Ordered names of packaged ISO stages. Defaults to the standard stage sequence. Stage names must exist in the nx-bootstrap package, cannot repeat, and cannot name the separately run host-dependency stage. |
+| `stages` | list of strings | No | Ordered names of packaged ISO stages. Defaults to the standard stage sequence. Stage names must exist in the Factory package, cannot repeat, and cannot name the separately run host-dependency stage. |
 | `squashfs` | mapping | No | SquashFS compressor and filesystem creation settings. |
 
 For a local `rootfs.path`, `sha256` is optional. For a remote `rootfs.url`, either `sha256` or an HTTP(S) `sha256_url` is required. The checksum is verified before extraction. Paths inside the `rootfs` mapping are resolved from the ISO YAML file's directory.

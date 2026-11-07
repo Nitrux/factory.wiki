@@ -1,6 +1,6 @@
 # Overview
 
-nx-bootstrap is a Python command-line tool for assembling Debian-based root filesystems and building Nitrux ISO images. Its build definitions describe APT repositories, package selections, exclusions, archive settings, and ISO stages. The tool uses Python-APT to work with APT metadata and package transactions inside the target root filesystem.
+Factory is a Python command-line tool for assembling Debian-based root filesystems and building Nitrux ISO images. Its build definitions describe APT repositories, package selections, exclusions, archive settings, and ISO stages. The tool uses Python-APT to work with APT metadata and package transactions inside the target root filesystem.
 
 The project also contains the package snapshot workflow previously maintained by RepoSnap and the ISO stage tooling previously maintained by iso-tool. The rootfs, snapshot, and ISO targets now share one installable project and CLI.
 
@@ -14,7 +14,7 @@ The project also contains the package snapshot workflow previously maintained by
 - Build Mesa or NVOpen ISO images by running an ordered selection of packaged stages.
 - Run the rootfs package snapshot and release workflow through GitHub Actions.
 
-## 2. What is nx-bootstrap?
+## 2. What is Factory?
 
 ### 2.1 Rootfs builder
 
@@ -28,10 +28,10 @@ The snapshot target reads a repository's compressed package index, locates the s
 
 The ISO target reads a local rootfs archive or downloads one with a required SHA-256 checksum. It extracts the archive, runs the requested packaged stage scripts in order, creates the SquashFS filesystem, and produces the bootable ISO and checksum files. The shipped stages are Nitrux build stages, with Mesa and NVOpen behavior selected by the ISO flavor.
 
-## 3. What isn't nx-bootstrap?
+## 3. What isn't Factory?
 
-- **A source-package build farm.** nx-bootstrap consumes binary packages from APT repositories; it does not compile Debian source packages.
+- **A source-package build farm.** Factory consumes binary packages from APT repositories; it does not compile Debian source packages.
 - **A repository host.** The snapshot command downloads package files. Packagecloud and GitHub Releases in the included Actions workflow are separate publishing services.
 - **A hosted collaboration service.** The CLI runs on a local host or a runner. It does not provide project hosting, build workers, access control, or review queues.
-- **A general-purpose ISO authoring framework.** The ISO stage names select scripts shipped in the nx-bootstrap package. YAML can choose their order, but it does not supply arbitrary shell scripts.
+- **A general-purpose ISO authoring framework.** The ISO stage names select scripts shipped in the Factory package. YAML can choose their order, but it does not supply arbitrary shell scripts.
 - **A replacement for the APT repository itself.** APT uses the repository metadata and signing keys declared in the rootfs YAML to find and authenticate packages.

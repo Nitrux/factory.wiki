@@ -12,7 +12,7 @@ Paths in the ISO definition, including a local rootfs archive, the output direct
 
 `iso.flavor` selects `mesa` or `nvopen`. The flavor is passed into the chroot stage environment. NVOpen stages enable the NVIDIA repository and driver-specific packages, services, modules, and initramfs checks. Mesa keeps those NVOpen-only changes disabled.
 
-`iso.stages` is an ordered list of stage names shipped in the nx-bootstrap package. The default sequence covers repository setup, system package changes, bootloader and kernel installation, Nitrux configuration, and final checks. The host dependency installer runs separately when `iso.prepare_host` is enabled; it is not a selectable chroot stage. YAML can select or reorder packaged stages, but it cannot define new shell stages.
+`iso.stages` is an ordered list of stage names shipped in the Factory package. The default sequence covers repository setup, system package changes, bootloader and kernel installation, Nitrux configuration, and final checks. The host dependency installer runs separately when `iso.prepare_host` is enabled; it is not a selectable chroot stage. YAML can select or reorder packaged stages, but it cannot define new shell stages.
 
 ## 3. SquashFS settings
 
