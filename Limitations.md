@@ -1,27 +1,17 @@
-# Limitations
+# Overview
 
-Factory coordinates APT package installation, rootfs archiving, package downloads, and ISO creation from user-supplied assets. It depends on the configured repositories and the capabilities of its build environment.
+Factory depends on host permissions, available APT package indexes, and the ISO assets supplied with a build.
 
-## 1. Build environment
+## 1. Host and container requirements
 
-- Rootfs and ISO builds require effective UID 0. UID 0 inside a rootless container may pass the tool's UID check, but the container can still restrict `chroot`, device creation, or mounts.
-- The APT worker needs Python-APT available to its selected interpreter or to `/usr/bin/python3`.
-- The host needs GNU tar and the compressor selected for the rootfs archive. ISO builds also depend on the tools used by the supplied ISO stages and image creation scripts.
-- Repository and signing-key URLs must be reachable from the build environment.
-- The rootfs build does not mount the whole `/proc` or `/sys` filesystems during package installation. It attempts device setup for `/dev`, with file placeholders as a final fallback. Maintainer scripts that require mounted kernel filesystems or working device nodes can fail in restricted containers.
+- Rootfs and ISO builds require effective UID 0. Containers must also permit the required chroot, mount, and device operations; UID 0 in a rootless container does not guarantee those capabilities.
+- The APT worker needs Python-APT available to its interpreter or to `/usr/bin/python3`. Rootfs builds also need the selected archive compressor; ISO builds need the tools required by the supplied assets.
+- Factory does not mount `/proc` or `/sys` during rootfs package installation. Package maintainer scripts that depend on those filesystems or working device nodes may fail.
 
-## 2. Repository and package scope
+## 2. Package sources
 
-- Each rootfs repository must declare its URL, suite, architecture, components, and signing-key source.
-- Repositories in one rootfs build must use the same architecture.
-- The fixed minbase and YAML package roots are resolved from the configured APT repositories. If a package or required dependency is unavailable for the selected architecture, the build fails.
-- Exclusions apply to the baseline, requested package set, and dependency closure. A build fails if an excluded package is required.
-- Factory installs binary packages; it does not build source packages.
+Rootfs builds can use only binary packages available from the configured APT sources for the selected architecture. A missing baseline package, requested package, or required dependency stops the build. Package snapshots include only the names selected in their configuration; they do not mirror a complete repository.
 
-## 3. ISO scope
+## 3. ISO builds
 
-The ISO target requires an external asset directory and an explicit stage list. Factory does not ship distribution build definitions, stages, boot files, or ISO tooling. The current flavor handling supports Mesa and NVOpen.
-
-## 4. Publishing outputs
-
-Factory does not publish rootfs archives or ISO images. The project that supplies the build configuration chooses its release and file hosting services, including any applicable per-file size limits.
+ISO builds depend on the stages and tools supplied through `iso.data_dir`. Factory validates the asset layout and stage names, but cannot determine whether user-supplied stages produce a complete or bootable image. The supported `flavor` values are `mesa` and `nvopen`.

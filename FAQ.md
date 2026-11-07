@@ -1,76 +1,23 @@
 # Overview
 
-This FAQ addresses what Factory builds, how it compares with package build services, and where its YAML-driven workflow can be reused.
+Answers common questions about Factory's scope, comparisons, and reuse.
 
-## 1. What does Factory build?
+## 1. Is Factory a replacement for debootstrap or mmdebstrap?
 
-It builds three related artifacts or inputs:
+Factory is an independent rootfs bootstrap implementation that uses Python-APT. It does not invoke debootstrap or mmdebstrap.
 
-- A package snapshot downloads selected binary `.deb` files from an APT repository and verifies each file's SHA-256 value.
-- A rootfs build creates a Debian-based filesystem from the fixed minbase baseline, the package roots in YAML, and their required dependencies.
-- An ISO build takes a rootfs archive, applies an ordered set of stage files from an external asset directory, and creates a bootable image.
+## 2. How is Factory different from the Open Build Service?
 
-The snapshot is an input to repository publication; the rootfs archive is an input to the ISO build.
+The [Open Build Service (OBS)](https://openbuildservice.org/) builds binary packages from source using build workers and can host repositories. Factory consumes binary packages from APT and assembles rootfs archives and ISO images on a local machine or CI runner. It does not provide a package build farm or repository hosting. See the [OBS User Guide](https://openbuildservice.org/help/manuals/obs-user-guide/) for its workflows.
 
-## 2. How does the rootfs build decide what to install?
+## 3. How is Factory different from Launchpad or a PPA?
 
-The YAML declares the APT repositories, a fixed minbase is installed first, and the top-level `base` list (or its `packages` alias) is added in a second transaction. APT installs the required dependency closure. Recommendations and suggestions are disabled, and the `exclude` list prohibits packages from both the baseline and dependency closure.
+A [Launchpad PPA](https://help.launchpad.net/Packaging/PPA) accepts source packages, builds them for Ubuntu, and hosts the resulting binaries in an APT repository. Factory consumes already-built packages from compatible APT repositories; it does not operate a source build farm or PPA.
 
-Repository priority and package `Essential` flags do not add unrelated packages to the fixed baseline. That keeps the package selection tied to the minbase definition and the YAML package roots.
+## 4. Can I use Factory for a distribution other than Nitrux?
 
-## 3. Does Factory choose Debian mirrors for me?
+The rootfs builder can use compatible Debian APT repositories and packages. ISO builds have distribution-specific asset requirements; see [Limitations](Limitations).
 
-No. The rootfs YAML supplies every repository URL, suite, component, architecture, and signing-key source. Factory does not infer or hardcode a distribution mirror. The snapshot target also reads its repository location from its own YAML document.
+## 5. Can Factory builds run in a rootless container?
 
-## 4. Is Factory a replacement for debootstrap or mmdebstrap?
-
-It is a separate rootfs bootstrap implementation. It uses Python-APT to read repository metadata, resolve package dependencies, and carry out APT package transactions in the target root. It also seeds the package runtime from the configured repositories, configures the fixed minbase, and then installs the YAML package roots. Likewise, it does not wrap either debootstrap or mmdebstrap.
-
-## 5. How is Factory different from the Open Build Service?
-
-The [Open Build Service (OBS)](https://openbuildservice.org/) is a build and distribution service for building binary packages and images from source across supported distributions and architectures. Its workflow includes source package recipes, build workers, repository publication, and project collaboration. See the [OBS User Guide](https://openbuildservice.org/help/manuals/obs-user-guide/) for its supported formats and workflows.
-
-Factory is a local or CI-run rootfs and ISO assembly tool. It consumes binary packages already available through APT; it does not compile those packages from source, host a general package repository, or provide OBS's project and worker services. Users provide their own build definitions and CI automation.
-
-| Question | Factory | OBS | Launchpad PPA |
-|---|---|---|---|
-| Main input | APT repositories and YAML package/stage selections | Source packages and build recipes | Ubuntu source package uploads |
-| Main work | Assemble rootfs archives and ISO images | Build and publish packages and supported image formats | Build Ubuntu binary packages and publish them in an APT archive |
-| Build infrastructure | Local host or a CI runner configured by the project | Hosted or self-managed build service with workers | Launchpad's hosted build farm |
-| Repository hosting | Uses external APT repositories | Can publish build results through OBS projects | Hosts the resulting PPA packages |
-
-## 6. How is Factory different from Launchpad or a PPA?
-
-A [Launchpad PPA](https://help.launchpad.net/Packaging/PPA) accepts source packages, builds binaries on Launchpad's build farm, and hosts them in an APT repository. Factory consumes binary packages from APT repositories and assembles rootfs and ISO outputs. It does not accept Debian source uploads or operate a PPA build farm.
-
-You can use a compatible APT repository as a rootfs source, regardless of which service hosts it. Launchpad PPAs target Ubuntu packaging and suites; their package availability and dependencies must match the rootfs architecture and repository suite you configure.
-
-## 7. Can I use Factory for a distribution other than Nitrux?
-
-The rootfs target is based on Debian APT. It can assemble a root filesystem from compatible APT repositories when the fixed minbase packages and requested packages exist for the selected architecture. You provide the repositories, keys, package names, exclusions, and output settings.
-
-The ISO target requires a compatible external asset directory containing the selected stages, boot files, and image-authoring tools. Its current flavor handling supports Mesa and NVOpen. Reusing it for another distribution requires supplying suitable assets and build definitions.
-
-## 8. Does Factory compile packages from source?
-
-No. APT selects and installs binary packages from the configured repositories. Use a package build service or a source-package tool to produce `.deb` files, then publish them to an APT repository that Factory can read.
-
-## 9. Does the snapshot command publish packages?
-
-No. `factory snapshot` downloads and verifies selected `.deb` files. Publishing packages to an APT repository is handled by the project that owns the repository and its automation.
-
-## 10. Can I run a build in a rootless container?
-
-The CLI requires effective UID 0 for rootfs and ISO builds. UID 0 inside a rootless container can satisfy that check, but the container may not grant the capabilities needed by `chroot`, device creation, or mounts. The rootfs builder has device setup fallbacks, but it does not mount `/proc` or `/sys` for package installation. A package script that needs those facilities can still fail.
-
-## 11. Can I build an ISO directly from an APT repository?
-
-The ISO target consumes a rootfs archive, not a package repository. Build the rootfs archive first, then reference it locally or via a checksum-verified download in the ISO definition.
-
-## 12. Can I add my own ISO shell stages in YAML?
-
-No. The `stages` list names files in the external ISO asset directory; it does not embed shell script contents in YAML. The project using Factory supplies the asset directory and build definition.
-
-## 13. Where should I publish the rootfs and ISO files?
-
-Factory creates build artifacts locally and does not publish them. The project using Factory chooses how and where to distribute rootfs archives, package snapshots, and ISO images.
+Not reliably. Effective UID 0 alone is insufficient; the container must also grant chroot, mount, and device capabilities. See [Limitations](Limitations) and [Troubleshooting](Troubleshooting).

@@ -18,8 +18,8 @@
 * [Limitations](Limitations)
 * [Troubleshooting](Troubleshooting)
 * [FAQ](FAQ)
-    * [Comparisons: OBS and Launchpad](FAQ#5-how-is-factory-different-from-the-open-build-service)
-    * [Using Factory outside Nitrux](FAQ#7-can-i-use-factory-for-a-distribution-other-than-nitrux)
+    * [Comparisons: OBS and Launchpad](FAQ#2-how-is-factory-different-from-the-open-build-service)
+    * [Using Factory outside Nitrux](FAQ#4-can-i-use-factory-for-a-distribution-other-than-nitrux)
 
 ---
 * [Return to Repository](https://github.com/Nitrux/nbs)
