@@ -6,4 +6,4 @@ _Factory builds Debian-based root filesystems and ISO images from user-supplied 
 
 Please use the sidebar to the right to navigate this wiki. If information is missing, please create an issue or [create a PR](https://stackoverflow.com/questions/10642928/how-to-pull-request-a-wiki-page-on-github).
 
-NX AppHub CLI uses the BSD-3-Clause License.
+Factory uses the BSD-3-Clause License.
