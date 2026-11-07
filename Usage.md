@@ -16,4 +16,4 @@ Use `factory snapshot <snapshot-config.yml>`. This command does not need root. I
 
 ## 4. Configuration ownership
 
-Factory does not include distribution build definitions, package selections, release workflows, or ISO stage assets. Keep those inputs in the project that owns the distribution build, and pass their paths to Factory. Rootfs creation, package publication, release creation, and ISO upload can be orchestrated by that project’s local scripts or CI workflow.
+Factory does not include distribution build definitions, package selections, release workflows, or ISO stage assets. Keep those inputs in the project that owns the distribution build, and pass their paths to Factory. That project's local scripts or CI workflow can orchestrate rootfs creation, package publication, release creation, and ISO upload.

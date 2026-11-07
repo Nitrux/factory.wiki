@@ -22,4 +22,4 @@ The `iso.squashfs` mapping controls the compressor, compression level, block siz
 
 ISO builds require effective UID 0 and the host tools used by the chroot runner, SquashFS builder, signed-boot checks, and ISO authoring scripts. By default, `prepare_host` runs the host dependency stage supplied in the asset tree. Set it to `false` when those tools have already been installed.
 
-File hosting limits depend on the service used by the project that publishes the rootfs or ISO. Factory writes build outputs to the configured output directory and does not publish them.
+File hosting limits depend on the service the project uses to publish the rootfs or ISO. Factory writes build outputs to the configured output directory and does not publish them.

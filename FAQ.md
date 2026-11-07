@@ -69,7 +69,7 @@ The ISO target consumes a rootfs archive, not a package repository. Build the ro
 
 ## 12. Can I add my own ISO shell stages in YAML?
 
-No. The `stages` list names files in the external ISO asset directory; it does not embed shell script contents in YAML. The asset directory and build definition are supplied by the project using Factory.
+No. The `stages` list names files in the external ISO asset directory; it does not embed shell script contents in YAML. The project using Factory supplies the asset directory and build definition.
 
 ## 13. Where should I publish the rootfs and ISO files?
 
