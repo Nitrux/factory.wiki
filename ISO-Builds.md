@@ -4,7 +4,7 @@ The ISO target turns a rootfs archive into a bootable Nitrux ISO. It verifies a 
 
 ## 1. Rootfs input
 
-The ISO YAML selects one local archive path or one HTTP(S) download URL. A local archive may include a SHA-256 value. A remote archive must include either a SHA-256 value or the URL of a checksum sidecar. The checksum is checked before the archive is extracted.
+The ISO YAML selects one local archive path or one HTTP(S) download URL. A local archive may include a SHA-256 value. A remote archive must include either a SHA-256 value or the URL of a checksum sidecar. The checksum is checked before extracting the archive.
 
 Paths in the ISO definition, including a local rootfs archive, the output directory, and the optional temporary work directory, are resolved from the ISO YAML file's directory. The final output directory receives the image, SHA-512 checksum, bootstrap log, package build lists, and any generated variable-data archives.
 
@@ -22,4 +22,5 @@ The `iso.squashfs` mapping controls the compressor, compression level, block siz
 
 ISO builds require effective UID 0 and the host tools used by the chroot runner, SquashFS builder, signed-boot checks, and ISO authoring scripts. By default, `prepare_host` runs the packaged dependency stage. Set it to `false` when those tools have already been installed.
 
-GitHub Release assets have a 2 GiB per-file limit. The rootfs release workflow checks the rootfs archive against that limit. ISO images larger than the limit must be uploaded to a host that accepts larger files.
+> [!NOTE]
+> GitHub Release assets have a 2 GiB per-file limit. The rootfs release workflow checks the rootfs archive against that limit. Upload ISO images larger than the limit to a host that accepts larger files.
