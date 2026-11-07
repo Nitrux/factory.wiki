@@ -16,7 +16,7 @@ The package may be absent from the configured suite or component, unavailable fo
 
 ## 2. Package exclusions
 
-If APT reports that an excluded package was selected or cannot satisfy dependencies, inspect the requested packages and their required dependency closure. Remove the conflicting exclusion or choose a package set that does not require it. Factory does not silently override an exclusion.
+If APT reports that an excluded package was selected or cannot satisfy dependencies, inspect the requested packages and their required dependency closure. Remove the conflicting exclusion, or choose a package set that doesn't require it. Factory does not silently override an exclusion.
 
 ## 3. Container permissions
 
